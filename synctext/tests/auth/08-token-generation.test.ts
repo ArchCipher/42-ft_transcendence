@@ -54,17 +54,18 @@ describe("email verification tokens", () => {
 	vi.stubEnv("APP_URL", "https://localhost:8443");
     const token = "a b/\u0029\u4e2d+title?";
     const url = verificationUrl(token);
-    expect(url.startsWith("https://localhost:8443/verify-email?token=")).toBe(
-      true,
-    );
-    expect(url).toContain(encodeURIComponent(token));
+    const built = new URL(url);
+    expect(built.origin).toBe("https://localhost:8443");
+    expect(built.pathname).toBe("/verify-email");
+    expect(built.searchParams.get("token")).toBe(token);
   });
 
   it("uses APP_URL when configured", () => {
     vi.stubEnv("APP_URL", "https://app.example.com");
-    expect(verificationUrl("tok").startsWith("https://app.example.com")).toBe(
-      true,
-    );
+    const built = new URL(verificationUrl("tok"));
+    expect(built.origin).toBe("https://app.example.com");
+    expect(built.pathname).toBe("/verify-email");
+    expect(built.searchParams.get("token")).toBe("tok");
   });
 });
 
@@ -99,16 +100,15 @@ describe("password reset tokens", () => {
     vi.stubEnv("APP_URL", "https://localhost:8443");
     const token = randomBytes(32).toString("base64url");
     const url = passwordResetUrl(token);
-    expect(url.startsWith("https://localhost:8443/password-reset?token=")).toBe(
-      true,
-    );
-    expect(url).toContain(encodeURIComponent(token));
+    const built = new URL(url);
+    expect(built.origin).toBe("https://localhost:8443");
+    expect(built.pathname).toBe("/password-reset");
+    expect(built.searchParams.get("token")).toBe(token);
   });
 
   it("uses APP_URL when configured", () => {
     vi.stubEnv("APP_URL", "https://reset.example.com");
-    expect(
-      passwordResetUrl("tok").startsWith("https://reset.example.com"),
-    ).toBe(true);
+    const built = new URL(passwordResetUrl("tok"));
+    expect(built.origin).toBe("https://reset.example.com");
   });
 });
