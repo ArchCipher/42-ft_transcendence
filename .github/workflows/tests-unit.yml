@@ -1,0 +1,35 @@
+name: Unit tests
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    name: Auth unit tests (vitest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      # The auth suite imports @synctext/shared directly and mocks
+      # @synctext/db, but both packages must still resolve to a built entry.
+      - name: Build workspace packages
+        run: npm run build --workspace @synctext/shared --workspace @synctext/db
+
+      - name: Run unit tests
+        run: ./synctext/tests/run-unit.sh
